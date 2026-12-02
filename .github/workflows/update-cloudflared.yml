@@ -113,12 +113,20 @@ jobs:
         if: steps.check.outputs.needs_build == 'true' && steps.check.outputs.latest != steps.check.outputs.current
         env:
           GH_TOKEN: ${{ github.token }}
+          CF_VER: ${{ steps.check.outputs.latest }}
+          PLUGIN_VER: ${{ steps.check.outputs.plugin_ver }}
         run: |
-          TAG="v${{ steps.check.outputs.plugin_ver }}-cloudflared${{ steps.check.outputs.latest }}"
+          TAG="v${PLUGIN_VER}-cloudflared${CF_VER}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG já existe."
             exit 0
           fi
-          printf '%s
-'             "Atualização automática do daemon **cloudflared ${{ steps.check.outputs.latest }}** (FreeBSD:15:amd64)."             ""             "Plugin os-cloudflared-v2 ${{ steps.check.outputs.plugin_ver }}. Instalação/atualização via repositório Valuor (ver README)." > notes.md
-          gh release create "$TAG" packages/*.pkg             --target master             --title "os-cloudflared-v2 ${{ steps.check.outputs.plugin_ver }} + cloudflared ${{ steps.check.outputs.latest }}"             --notes-file notes.md
+          {
+            echo "Atualização automática do daemon **cloudflared ${CF_VER}** (FreeBSD:15:amd64)."
+            echo
+            echo "Plugin os-cloudflared-v2 ${PLUGIN_VER}. Instalação/atualização via repositório Valuor (ver README)."
+          } > notes.md
+          gh release create "$TAG" packages/*.pkg \
+            --target master \
+            --title "os-cloudflared-v2 ${PLUGIN_VER} + cloudflared ${CF_VER}" \
+            --notes-file notes.md
