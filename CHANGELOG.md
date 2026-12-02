@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2.1.0 (2026-12-02)
+- **Daemon `cloudflared` atualizado para 2026.11.2** (`FreeBSD:15:amd64`).
+- **Build automatizado:** o script local `scripts/atualizar_cloudflared.bat` e o workflow do GitHub Actions aplicam os patches de FreeBSD (`patch_freebsd.py`) antes de compilar.
+
 ## 2.0.0 (2026-11-20)
 _Lançamento independente como `os-cloudflared-v2`, mantido por Wanderson Maracaipe (Valuor)._
 
