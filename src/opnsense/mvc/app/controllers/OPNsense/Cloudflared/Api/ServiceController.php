@@ -47,4 +47,27 @@ class ServiceController extends ApiMutableServiceControllerBase
         $result = json_decode((new Backend())->configdRun('cloudflared tunnel_status'), true);
         return is_array($result) ? $result : ['status' => 'unknown', 'connections' => 0];
     }
+
+    /**
+     * Installed cloudflared binary version
+     * @return array
+     */
+    public function versionInfoAction()
+    {
+        $raw = trim((string)(new Backend())->configdRun('cloudflared version'));
+        return ['version' => $raw ?: 'unknown'];
+    }
+
+    /**
+     * Check and install updates from Valuor PKG repository
+     * @return array
+     */
+    public function updateNowAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['status' => 'error', 'message' => 'Method not allowed'];
+        }
+        $result = json_decode((new Backend())->configdRun('cloudflared update'), true);
+        return is_array($result) ? $result : ['status' => 'error', 'message' => 'Unexpected response from updater.'];
+    }
 }

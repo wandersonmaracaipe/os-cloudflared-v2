@@ -70,6 +70,13 @@ function cloudflared_services()
     return $services;
 }
 
+function cloudflared_cron()
+{
+    $jobs = [];
+    $jobs[]['autocron'] = ['cloudflared auto_update', '0', '4'];
+    return $jobs;
+}
+
 function cloudflared_xmlrpc_sync()
 {
     $result = [];

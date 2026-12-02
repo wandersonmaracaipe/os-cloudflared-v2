@@ -47,9 +47,35 @@ $(document).ready(function() {
         });
     }
 
+    function updateVersionInfo() {
+        ajaxGet('/api/cloudflared/service/version_info', {}, function(data) {
+            $('#cloudflared_version').text(data.version || 'unknown');
+        });
+    }
+
     updateServiceControlUI('cloudflared');
     updateTunnelStatus();
+    updateVersionInfo();
     setInterval(updateTunnelStatus, 10000);
+
+    $('#btnUpdateNow').click(function() {
+        const $btn = $(this);
+        const $res = $('#update_result');
+        $btn.prop('disabled', true).find('i').addClass('fa-spin');
+        $res.html('');
+        ajaxCall('/api/cloudflared/service/update_now', {}, function(data) {
+            $btn.prop('disabled', false).find('i').removeClass('fa-spin');
+            let cls = 'label-info';
+            if (data.status === 'updated') {
+                cls = 'label-success';
+                updateVersionInfo();
+                updateTunnelStatus();
+            } else if (data.status === 'error') {
+                cls = 'label-danger';
+            }
+            $res.html($('<span class="label" style="margin-left:8px;"/>').addClass(cls).text(data.message || data.status));
+        });
+    });
 
     $("#reconfigureAct").SimpleActionButton({
         onPreAction: function() {
@@ -71,6 +97,16 @@ $(document).ready(function() {
             <tr>
                 <td style="width: 22%;"><b>{{ lang._('Tunnel Status') }}</b></td>
                 <td id="tunnel_status"><i class="fa fa-spinner fa-spin"></i></td>
+            </tr>
+            <tr>
+                <td style="width: 22%;"><b>{{ lang._('Cloudflared Version') }}</b></td>
+                <td>
+                    <span id="cloudflared_version"><i class="fa fa-spinner fa-spin"></i></span>
+                    <button type="button" class="btn btn-xs btn-default" id="btnUpdateNow" style="margin-left: 10px;">
+                        <i class="fa fa-refresh"></i> {{ lang._('Check & Update') }}
+                    </button>
+                    <span id="update_result"></span>
+                </td>
             </tr>
         </tbody>
     </table>

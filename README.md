@@ -1,4 +1,4 @@
-# OPNsense Plugin: os-cloudflared-v2 (v2.0.0)
+# OPNsense Plugin: os-cloudflared-v2 (v2.1.0)
 
 <p align="center">
   <img src="/os-cloudflared.png" alt="Cloudflared" width="400">

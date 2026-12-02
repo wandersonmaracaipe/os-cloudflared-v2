@@ -2,7 +2,7 @@
 set -e
 
 echo "=========================================================="
-echo "  Instalador os-cloudflared-v2 (v2.0.0) para OPNsense     "
+echo "  Instalador os-cloudflared-v2 (v2.1.0) para OPNsense     "
 echo "  Mantido por Wanderson Maracaipe <wanderson@valuor.com.br>"
 echo "  Repositório: Valuor PKG Catalog                         "
 echo "=========================================================="
@@ -42,7 +42,7 @@ echo
 echo "=========================================================="
 echo "  Sucesso! os-cloudflared-v2 foi instalado com sucesso."
 echo "  - Daemon: $(cloudflared --version 2>/dev/null || echo 'cloudflared')"
-echo "  - Plugin: os-cloudflared-v2 (v2.0.0)"
+echo "  - Plugin: os-cloudflared-v2 (v2.1.0)"
 echo "  - Catálogo: Visível em System -> Firmware -> Plugins"
 echo "  - Configuração: Services -> Cloudflare Tunnel"
 echo "=========================================================="

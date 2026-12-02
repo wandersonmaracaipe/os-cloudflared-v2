@@ -53,6 +53,10 @@
                     <fatal/>
                 </OptionValues>
             </log_level>
+            <auto_update type="BooleanField">
+                <Default>1</Default>
+                <Required>Y</Required>
+            </auto_update>
         </general>
     </items>
 </model>

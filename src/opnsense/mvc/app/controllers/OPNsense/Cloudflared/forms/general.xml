@@ -57,4 +57,10 @@
         <type>dropdown</type>
         <help>Verbosity of cloudflared logging. Defaults to info. Use debug for troubleshooting; warn or error for quieter operation.</help>
     </field>
+    <field>
+        <id>cloudflared.general.auto_update</id>
+        <label>Auto Update</label>
+        <type>checkbox</type>
+        <help>Automatically check and install newer cloudflared releases from the Valuor repository daily (04:00). Restarts the tunnel only when a new version is installed.</help>
+    </field>
 </form>

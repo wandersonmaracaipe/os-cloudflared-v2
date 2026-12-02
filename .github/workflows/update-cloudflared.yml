@@ -1,0 +1,102 @@
+name: Auto Update Cloudflared PKG
+
+on:
+  schedule:
+    # Verifica diariamente às 06:00 UTC (03:00 BRT) se há nova release oficial do cloudflared
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Forçar rebuild mesmo se a versão não mudou'
+        required: false
+        default: 'false'
+        type: boolean
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'Makefile'
+      - 'pkg-descr'
+      - 'scripts/build_repo.py'
+      - '.github/workflows/update-cloudflared.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install zstd
+        run: sudo apt-get update && sudo apt-get install -y zstd
+
+      - name: Check latest cloudflared release
+        id: check
+        run: |
+          LATEST=$(curl -fsSL https://api.github.com/repos/cloudflare/cloudflared/releases/latest \
+            | python3 -c "import sys, json; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          CURRENT=$(zstd -dc packages/packagesite.pkg | tar -xOf - packagesite.yaml | python3 -c "import sys, json
+          for line in sys.stdin:
+              if line.strip():
+                  o = json.loads(line)
+                  if o.get('name') == 'cloudflared':
+                      print(o['version'])
+                      break")
+          PLUGIN_VER=$(grep '^PLUGIN_VERSION' Makefile | awk -F= '{print $2}' | tr -d '[:space:]')
+          PLUGIN_PKG="packages/os-cloudflared-v2-${PLUGIN_VER}.pkg"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "plugin_ver=$PLUGIN_VER" >> "$GITHUB_OUTPUT"
+          if [ "$LATEST" != "$CURRENT" ] || [ ! -f "$PLUGIN_PKG" ] || [ "${{ inputs.force }}" = "true" ] || [ "${{ github.event_name }}" = "push" ]; then
+            echo "needs_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_build=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Current cloudflared: $CURRENT | Latest: $LATEST | Plugin: $PLUGIN_VER"
+
+      - name: Clone cloudflared source
+        if: steps.check.outputs.needs_build == 'true'
+        run: |
+          git clone --depth 1 --branch "${{ steps.check.outputs.latest }}" https://github.com/cloudflare/cloudflared.git /tmp/cf
+
+      - name: Setup Go matching cloudflared go.mod
+        if: steps.check.outputs.needs_build == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: /tmp/cf/go.mod
+
+      - name: Cross-compile cloudflared for FreeBSD 15 (amd64)
+        if: steps.check.outputs.needs_build == 'true'
+        run: |
+          VER="${{ steps.check.outputs.latest }}"
+          cd /tmp/cf
+          BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          CGO_ENABLED=0 GOOS=freebsd GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.Version=${VER} -X main.BuildTime=${BUILD_TIME}" \
+            -o /tmp/cloudflared ./cmd/cloudflared
+          chmod +x /tmp/cloudflared
+
+      - name: Build FreeBSD PKG packages and catalog
+        if: steps.check.outputs.needs_build == 'true'
+        run: |
+          python3 scripts/build_repo.py \
+            --cloudflared-bin /tmp/cloudflared \
+            --cloudflared-version "${{ steps.check.outputs.latest }}"
+
+      - name: Commit and push updated packages
+        if: steps.check.outputs.needs_build == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A packages README.md install.sh
+          if git diff --cached --quiet; then
+            echo "No package changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(release): update cloudflared to ${{ steps.check.outputs.latest }} (plugin v${{ steps.check.outputs.plugin_ver }}) [skip ci]"
+          git push origin master
