@@ -1,0 +1,41 @@
+//go:build freebsd
+
+package diagnostic
+
+import (
+	"context"
+	"runtime"
+)
+
+type SystemCollectorImpl struct {
+	version string
+}
+
+func NewSystemCollectorImpl(version string) *SystemCollectorImpl {
+	return &SystemCollectorImpl{version: version}
+}
+
+func (collector *SystemCollectorImpl) Collect(ctx context.Context) (*SystemInformation, error) {
+	disks, _, _ := collectDiskVolumeInformationUnix(ctx)
+	osInfo, _, _ := collectOSInformationUnix(ctx)
+
+	var osSystem, name, osVersion, osRelease, architecture string
+	if osInfo != nil {
+		osSystem = osInfo.OsSystem
+		name = osInfo.Name
+		osVersion = osInfo.OsVersion
+		osRelease = osInfo.OsRelease
+		architecture = osInfo.Architecture
+	} else {
+		osSystem = "FreeBSD"
+		name = "FreeBSD"
+		architecture = runtime.GOARCH
+	}
+
+	info := NewSystemInformation(
+		0, 0, 0, 0,
+		osSystem, name, osVersion, osRelease, architecture,
+		collector.version, runtime.Version(), runtime.GOARCH, disks,
+	)
+	return info, nil
+}

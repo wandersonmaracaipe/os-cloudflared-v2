@@ -14,7 +14,7 @@
 ## Destaques da Versão 2.0.0
 
 - **Plugin Independente:** Registrado como `os-cloudflared-v2`, com ciclo de desenvolvimento e atualizações próprio, mantido pela Valuor.
-- **Daemon Atualizado (`cloudflared 2026.11.1`):** Compilado nativamente com Go para `FreeBSD:15:amd64`.
+- **Daemon Atualizado (`cloudflared 2026.11.2`):** Compilado nativamente com Go para `FreeBSD:15:amd64`.
 - **Status do Túnel em Tempo Real:** Verificação ao vivo do status de conectividade com a borda da Cloudflare (`/ready`) com visualização direta na interface web.
 - **Exportador de Métricas Configurável:** Opção para definir o endereço/porta das métricas Prometheus (padrão `localhost:2000`, ou desabilitar liberando a porta).
 - **Logs Estruturados via Syslog-ng:** Rotação automática e suporte nativo a formato RFC 5424 e Zerolog em **Services → Cloudflare Tunnel → Log File**.
@@ -31,7 +31,7 @@ No console ou terminal SSH do seu OPNsense (como `root`), execute:
 fetch -o - https://raw.githubusercontent.com/wandersonmaracaipe/os-cloudflared-v2/master/install.sh | sh
 ```
 
-O instalador configura o repositório oficial da Valuor, atualiza o catálogo, remove versões antigas se existirem e instala o `os-cloudflared-v2` juntamente com o `cloudflared 2026.11.1`.
+O instalador configura o repositório oficial da Valuor, atualiza o catálogo, remove versões antigas se existirem e instala o `os-cloudflared-v2` juntamente com o `cloudflared 2026.11.2`.
 
 ---
 
@@ -112,10 +112,10 @@ Para compilar estaticamente novas versões do daemon da Cloudflare:
 ```sh
 docker run --rm -v $(pwd):/src -w /src golang:alpine sh -c \
   "apk add --no-cache git && \
-   git clone --depth 1 --branch 2026.11.1 https://github.com/cloudflare/cloudflared.git /tmp/cf && \
+   git clone --depth 1 --branch 2026.11.2 https://github.com/cloudflare/cloudflared.git /tmp/cf && \
    cd /tmp/cf && \
    CGO_ENABLED=0 GOOS=freebsd GOARCH=amd64 go build -trimpath \
-   -ldflags='-s -w -X main.Version=2026.11.1 -X main.BuildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)' \
+   -ldflags='-s -w -X main.Version=2026.11.2 -X main.BuildTime=$(date -u +%Y-%m-%dT%H:%M:%SZ)' \
    -o /src/cloudflared ./cmd/cloudflared"
 ```
 
