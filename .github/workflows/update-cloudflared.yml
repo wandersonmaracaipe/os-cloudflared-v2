@@ -18,6 +18,8 @@ on:
       - 'Makefile'
       - 'pkg-descr'
       - 'scripts/build_repo.py'
+      - 'scripts/patch_freebsd.py'
+      - 'scripts/system_collector_freebsd.go.txt'
       - '.github/workflows/update-cloudflared.yml'
 
 permissions:
@@ -69,6 +71,12 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: /tmp/cf/go.mod
+
+      - name: Apply FreeBSD patches
+        if: steps.check.outputs.needs_build == 'true'
+        run: |
+          cp scripts/system_collector_freebsd.go.txt /tmp/cf/diagnostic/system_collector_freebsd.go
+          python3 scripts/patch_freebsd.py /tmp/cf
 
       - name: Cross-compile cloudflared for FreeBSD 15 (amd64)
         if: steps.check.outputs.needs_build == 'true'
